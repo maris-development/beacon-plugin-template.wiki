@@ -1,4 +1,3 @@
-# File formats
 
 A file format lets Beacon read a new type of file.
 The template has one example: `example_tsv` in `native/src/tsv.rs`. It reads tab-separated text files with the extension `.etsv`.

@@ -1,4 +1,3 @@
-# Planner hooks
 
 DataFusion cannot see into a plugin function. So a filter on the function prunes no files and no row groups.
 A planner hook tells Beacon what a call means. Then Beacon adds plain predicates that the file formats can use.

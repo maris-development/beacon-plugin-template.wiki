@@ -1,4 +1,3 @@
-# Troubleshooting
 
 Find the error text in the tables below. Beacon shows install errors in the `INSTALL` result and in `beacon.system.plugins`.
 

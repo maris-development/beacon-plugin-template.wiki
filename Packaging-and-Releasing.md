@@ -1,4 +1,3 @@
-# Packaging and releasing
 
 A plugin goes to Beacon as an archive. The release workflow makes the archives for each platform.
 You can also make an archive by hand.

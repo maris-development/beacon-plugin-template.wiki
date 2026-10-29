@@ -1,4 +1,3 @@
-# Installing
 
 Only a super-user can install or remove a plugin.
 

@@ -1,4 +1,3 @@
-# Scalar functions
 
 A scalar function gives one value for each row. A plugin has native functions, SQL functions or both.
 

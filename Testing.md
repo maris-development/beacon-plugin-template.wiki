@@ -1,4 +1,3 @@
-# Testing
 
 Test a plugin in two steps:
 
