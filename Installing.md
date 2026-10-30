@@ -28,15 +28,16 @@ The name after `INSTALL` must equal `plugin.name` in the manifest.
 2. It unpacks the archive into a temporary folder in the plugins directory.
 3. It checks the manifest and the Beacon version range.
 4. It loads the library and checks the SDK ABI and the DataFusion version.
-5. It checks that each function name and each format key is free.
-6. It moves the folder to `<plugins_dir>/<name>/` and registers the functions and the formats.
+5. It checks that each function name, format name and table type name is free.
+6. It moves the folder to `<plugins_dir>/<name>/` and registers the functions, the formats and the table types.
 
 When a step fails, Beacon removes the temporary folder. The install changes nothing.
 
 After the install, these items are available:
 
 - The native and SQL functions, with their aliases.
-- For each format: `read_<format>`, `read_<format>_schema` and `STORED AS <format>`.
+- For each format: `read_<format>`, `read_<format>_schema`, `STORED AS <format>` and `COPY ... STORED AS <format>` for a format that writes.
+- For each table type: `CREATE EXTERNAL TABLE ... STORED AS <type>`.
 
 ## Install at server start
 
@@ -74,8 +75,9 @@ SELECT * FROM beacon.system.plugins
 UNINSTALL example
 ```
 
-- Beacon removes the functions, the formats and the plugin folder.
+- Beacon removes the functions, the formats, the table types and the plugin folder.
 - A table on a format of the plugin then gives the error ``file format `<name>` is not installed``.
+- A table of a table type gives an error. Beacon keeps its definition. See [Table types](Table-Types#restart-and-remove).
 - On Windows, the server keeps the library file until it stops. Beacon deletes the folder at the next start.
 - `DROP FUNCTION` cannot remove a plugin function. Use `UNINSTALL`.
 - The library stays in the memory of the server until the server stops. Each install of a native plugin adds one library.

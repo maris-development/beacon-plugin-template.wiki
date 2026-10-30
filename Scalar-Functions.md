@@ -10,7 +10,7 @@ fn functions() -> Vec<ScalarUDF> {
     vec![add_one(), ScalarUDF::from(Hypot::new()), in_box(), round_to()]
 }
 
-beacon_plugin_sdk::export_plugin!(scalar = functions, formats = tsv::formats);
+beacon_plugin_sdk::export_plugin!(scalar = functions, formats = tsv::formats, tables = memory::tables);
 ```
 
 Beacon calls `functions()` one time, when it loads the plugin.

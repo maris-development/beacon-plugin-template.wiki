@@ -26,7 +26,8 @@ The wiki is not part of the copy. Keep a link to this wiki.
 | `native/Cargo.lock` | The lock file. It fixes the SDK commit. The pack script reads the DataFusion version from it. |
 | `native/src/lib.rs` | The native functions, their unit tests and the export macro. |
 | `native/src/tsv.rs` | The file format `example_tsv` and its unit tests. |
-| `native/testdata/stations.etsv` | A sample file for `example_tsv`. |
+| `native/testdata/stations.tsv` | A sample file for `example_tsv`. |
+| `native/src/memory.rs` | The table type `example_memory` and its unit tests. |
 | `sql/functions.sql` | The SQL functions. |
 | `scripts/package-plugin.py` | Packs the plugin into an archive and writes `SHA256SUMS`. |
 | `.github/workflows/release.yml` | Builds and packs the plugin for a tag. Attaches the archives to the GitHub release. |
@@ -69,19 +70,25 @@ Change these names. Use the same plugin name in each file.
 | `native/Cargo.toml` | `package.name` and `lib.name`. `lib.name` must equal `native.library`. |
 | `native/src/lib.rs` | The function names. |
 | `native/src/tsv.rs` | The format name and the extensions. |
+| `native/src/memory.rs` | The table type name. |
 | `sql/functions.sql` | The function names. |
 
-Start each function name and each format name with the plugin name.
-Two plugins cannot have the same function name or format key. The prefix prevents a collision.
+Start each function name, format name and table type name with the plugin name.
+Two plugins cannot have the same function name, format name or table type name. The prefix prevents a collision.
 
 ## Remove the parts that you do not need
 
+`export_plugin!` takes the keys `scalar`, `formats` and `tables`, in any order. Give only the keys that the plugin uses.
+
 | Plugin has | Change |
 | --- | --- |
-| No file format | Remove `native/src/tsv.rs`, `native/testdata/` and `mod tsv;`. Use `export_plugin!(scalar = functions)`. Remove `async-trait` and `futures` from `Cargo.toml`. |
-| No native function | Remove the functions from `lib.rs`. Use `export_plugin!(formats = tsv::formats)`. |
+| No file format | Remove `native/src/tsv.rs`, `native/testdata/`, `mod tsv;` and the `formats` key. |
+| No table type | Remove `native/src/memory.rs`, `mod memory;` and the `tables` key. |
+| No native function | Remove the functions from `lib.rs` and the `scalar` key. |
 | No SQL function | Remove `[sql]` from the manifest and remove `sql/`. |
 | SQL functions only | Remove `[native]` from the manifest and remove `native/`. |
+
+`async-trait` is for the format and table traits. `futures` is for the format streams. Remove them when no code uses them.
 
 A SQL function can call a native function of the same plugin. Remove both, or keep both.
 

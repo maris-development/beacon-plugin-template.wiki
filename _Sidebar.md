@@ -9,6 +9,7 @@
 - [Scalar functions](Scalar-Functions)
 - [Planner hooks](Planner-Hooks)
 - [File formats](File-Formats)
+- [Table types](Table-Types)
 
 **Ship**
 

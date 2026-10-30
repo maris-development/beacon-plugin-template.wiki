@@ -1,6 +1,5 @@
-
-A file format lets Beacon read a new type of file.
-The template has one example: `example_tsv` in `native/src/tsv.rs`. It reads tab-separated text files with the extension `.etsv`.
+A file format lets Beacon read and write a new type of file.
+The template has one example: `example_tsv` in `native/src/tsv.rs`. It reads and writes tab-separated text files with the extension `.tsv`.
 
 ## What Beacon adds for a format
 
@@ -8,16 +7,19 @@ For a format with the name `example_tsv`, Beacon adds these SQL objects:
 
 ```sql
 -- Read files.
-SELECT * FROM read_example_tsv(['stations.etsv'], {null_value: '-'});
+SELECT * FROM read_example_tsv(['stations.tsv'], {null_value: '-'});
 
 -- Show the merged schema of files.
-SELECT * FROM read_example_tsv_schema(['stations.etsv']);
+SELECT * FROM read_example_tsv_schema(['stations.tsv']);
 
 -- Make a table on a folder.
 CREATE EXTERNAL TABLE stations STORED AS example_tsv LOCATION 'tsv/' OPTIONS ('null_value' '-');
+
+-- Write the result of a query.
+COPY (SELECT * FROM stations) TO 'result.tsv' STORED AS example_tsv;
 ```
 
-`STORED AS` accepts the format name and each extension.
+`STORED AS` accepts only the format name. An extension is not a `STORED AS` name.
 
 ## What Beacon does and what the plugin does
 
@@ -30,8 +32,9 @@ The plugin works on one file in each call. Beacon does the work for many files.
 | Casts each column to the table type. Fills a missing column with nulls. | |
 | Adds the partition columns of `PARTITIONED BY`. | |
 | Applies the filters and the limit again. | |
+| For `COPY`, splits the output into files. | Writes one output file. |
 
-So a reader can be small.
+So a format can be small.
 
 ## The two traits
 
@@ -51,11 +54,15 @@ impl FormatFactory for TsvFormat {
     }
 
     fn extensions(&self) -> Vec<String> {
-        vec!["etsv".to_string()]
+        vec!["tsv".to_string()]
     }
 
     fn output_kind(&self) -> OutputKind {
         OutputKind::Flat
+    }
+
+    fn can_write(&self) -> bool {
+        true
     }
 
     fn table_function_args(&self) -> Vec<ArgSpec> {
@@ -72,11 +79,13 @@ impl FormatFactory for TsvFormat {
 | Method | Required | Use |
 | --- | --- | --- |
 | `name` | yes | The format name: `STORED AS <name>`, `read_<name>` and `read_<name>_schema`. |
-| `extensions` | yes | The file extensions, without the dot. The first one is the default extension. |
+| `extensions` | yes | The file extensions, without the dot. Beacon lists the files of a folder by the first extension. |
 | `output_kind` | yes | `Flat` or `Nd`. See [Output kinds](#output-kinds). |
 | `create` | yes | Makes a `FormatReader` from the table options. |
 | `table_function_args` | no | The fields of the options struct of `read_<name>`. |
-| `can_write`, `split_output`, `content_type`, `writes_directory`, `wants_local_file` | no | Writer settings. Beacon does not use them yet. |
+| `can_write` | no | `true` when the format has a writer. The default is `false`. |
+| `split_output` | no | `true` when Beacon can spread one output over many files. The default is `true`. |
+| `content_type`, `writes_directory`, `wants_local_file` | no | Beacon does not use them yet. |
 
 ### FormatReader
 
@@ -86,8 +95,9 @@ impl FormatFactory for TsvFormat {
 | --- | --- | --- |
 | `infer_schema(store, object)` | yes | The schema of one file. Beacon calls it for each file and merges the results. |
 | `open(store, object, request)` | yes | A stream of record batches for one file. |
+| `write(store, request, input)` | for a writer | Writes one output file. See [Write a file](#write-a-file). |
+| `write_ordering(schema)` | no | The sort order that the writer needs. Beacon sorts the input to it. |
 | `infer_stats(store, object, table_schema)` | no | Statistics of one file. Beacon does not call it yet. |
-| `write_ordering`, `write` | no | The writer. Beacon does not call them yet. |
 
 The trait is an `async_trait`. Add `async-trait` and `futures` to `Cargo.toml`.
 
@@ -98,19 +108,18 @@ pub fn formats() -> Vec<Arc<dyn FormatFactory>> {
     vec![Arc::new(TsvFormat)]
 }
 
-beacon_plugin_sdk::export_plugin!(scalar = functions, formats = tsv::formats);
+beacon_plugin_sdk::export_plugin!(scalar = functions, formats = tsv::formats, tables = memory::tables);
 ```
 
-A plugin with formats and no native functions uses `export_plugin!(formats = tsv::formats)`.
+Give only the keys that the plugin uses, in any order. A plugin with only formats uses `export_plugin!(formats = tsv::formats)`.
 
-## Names and keys
+## Names
 
-- The format name and each extension are keys for `STORED AS`.
-- A key has lowercase letters, digits and `_` only.
-- Each key must be free. A key of a built-in format or of another plugin refuses the install.
+- The format name is the key for `STORED AS`. It must be free: not a built-in format, a format of another plugin or a [table type](Table-Types).
 - `read_<name>` and `read_<name>_schema` must be free too.
+- A name and an extension have lowercase letters, digits and `_` only.
+- An extension is not a key. Two formats can share one. So `example_tsv` uses `tsv`, which the Beacon CSV format also reads.
 
-Beacon's CSV format has the extension `tsv`. So the example uses the extension `etsv`.
 Start the format name with the plugin name.
 
 ## Options
@@ -120,13 +129,13 @@ Options come from two places. `create` gets both as one map of strings.
 | Place | Example | Key in `create` |
 | --- | --- | --- |
 | The options struct of `read_<name>` | `read_example_tsv([...], {null_value: '-'})` | `null_value` |
-| `OPTIONS` of `CREATE EXTERNAL TABLE` | `OPTIONS ('null_value' '-')` or `OPTIONS ('format.null_value' '-')` | `null_value` |
+| `OPTIONS` of `CREATE EXTERNAL TABLE` or `COPY` | `OPTIONS ('null_value' '-')` or `OPTIONS ('format.null_value' '-')` | `null_value` |
 
 - `table_function_args` lists the fields that `read_<name>` accepts. Beacon refuses another field.
 - An `ArgSpec` has a kind: `String`, `Bool` or `StringList`. Beacon joins a `StringList` with `,`.
 - A `NULL` field gives no option.
 - In `OPTIONS`, Beacon removes the prefix `format.`. It drops other keys with a `.`, such as `execution.*`.
-- The key `single_file_output` is for Beacon. The plugin does not get it.
+- The key `single_file_output` is for Beacon. The plugin does not get it. See [Write a file](#write-a-file).
 - Give a default for each option. `create` must accept a missing key.
 
 ## Read the schema
@@ -182,6 +191,64 @@ let batch = RecordBatch::try_new_with_options(Arc::clone(&schema), columns, &opt
 
 To skip work, read only the wanted columns, and use the filters to skip parts of a file.
 
+## Write a file
+
+`COPY (query) TO 'path' STORED AS <name>` writes through the format. Return `true` from `can_write` and implement `write`.
+
+Beacon calls `write` one time for each output file. `write` gets a `WriteRequest` and the rows of that file as a stream:
+
+| Field | Meaning |
+| --- | --- |
+| `path` | The output path in the store. |
+| `schema` | The schema of the input stream. |
+| `local_path` | Always `None` in Beacon main. Write through the store. |
+
+`write` returns the row count. The `example_tsv` writer does these steps:
+
+1. It writes the column names as the first line.
+2. For each row, it writes the values with tabs between them. A null becomes the `null_value` option.
+3. It refuses a value with a tab or a line end, because that value breaks the layout.
+4. It puts the text in the store with one `put` call.
+
+```rust
+async fn write(
+    &self,
+    store: Arc<dyn ObjectStore>,
+    request: WriteRequest,
+    mut input: SendableRecordBatchStream,
+) -> Result<u64> {
+    let mut text = /* the header line */;
+    let mut rows = 0;
+    while let Some(batch) = input.next().await {
+        let batch = batch?;
+        // Add one line for each row of `batch`.
+        rows += batch.num_rows() as u64;
+    }
+    store.put(&request.path, text.into_bytes().into()).await.map_err(external)?;
+    Ok(rows)
+}
+```
+
+Rules for a writer:
+
+- Write through the given store. Beacon gives `local_path = None`.
+- Use a multipart upload for a large file. One `put` keeps the whole file in memory.
+- A query with no rows also calls `write` one time. Write a valid empty file.
+- Return an error for a value that the format cannot hold. The `COPY` then fails.
+- Beacon accepts only `COPY` and append writes. `INSERT OVERWRITE` fails.
+
+How Beacon splits the output:
+
+| Setting | Effect |
+| --- | --- |
+| `split_output() == false` | One output gives one file. |
+| `OPTIONS ('single_file_output' 'true')` | One file at `path`. |
+| `OPTIONS ('single_file_output' 'false')` | A folder at `path`, with one or more files. |
+| `PARTITIONED BY (col)` | One folder for each value of `col`. |
+
+`write_ordering` asks Beacon to sort the input. Return `SortKey` values with a column name, the direction and the null order.
+A column that is not in the input gives a plan error.
+
 ## Output kinds
 
 | Kind | `infer_schema` gives | `open` gives |
@@ -223,7 +290,7 @@ The Beacon fixture plugin has a full `Nd` example: `beacon-db/beacon-core/tests/
 
 - Do all I/O through the `ObjectStore` that Beacon gives. Then the format works on local disk, on S3 and on the other Beacon stores.
 - Use the `object_store` crate that the SDK re-exports: `beacon_plugin_sdk::object_store::store`.
-- Do not call `tokio::spawn`, `tokio::time` or `Handle::current()`. The plugin copy of tokio has no runtime.
+- Do not call `tokio::spawn`, `tokio::time` or `Handle::current()`. The plugin copy of tokio has no runtime in a format call.
 - Plugin code that uses `tokio::fs` or `tokio::net` must build its own runtime.
 - Keep each poll short. CPU work in a poll blocks one Beacon worker thread.
 - Return errors. The SDK changes a panic in a call, a future or a stream to a query error.
@@ -231,17 +298,16 @@ The Beacon fixture plugin has a full `Nd` example: `beacon-db/beacon-core/tests/
 
 ## What Beacon does not support yet
 
-The SDK has these parts, but Beacon main does not use them:
-
 | Part | Effect |
 | --- | --- |
 | `infer_stats` | Beacon does not prune files of a plugin format with statistics. |
-| `write` and the writer settings | `COPY ... TO` does not work with a plugin format. |
+| `wants_local_file`, `writes_directory`, `content_type` | Beacon ignores them. A writer always gets `local_path = None`. |
+| JSON query output | The JSON query API cannot return a result in a plugin format. Use SQL `COPY`. |
 | The crawler | Dataset discovery does not find files of a plugin format. Use `read_<name>` or `CREATE EXTERNAL TABLE`. |
 
 The template implements `infer_stats` for a later Beacon version. It gives the row count.
 
 ## Test a format
 
-The unit tests in `tsv.rs` call the reader with an `InMemory` store. They need no Beacon server.
+The unit tests in `tsv.rs` call the reader and the writer with an `InMemory` store. They need no Beacon server.
 See [Testing](Testing#test-a-file-format).

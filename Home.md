@@ -10,17 +10,19 @@ A plugin adds these items to Beacon:
 | Planner hooks for native functions | `example_add_one`, `example_in_box` | [Planner hooks](Planner-Hooks) |
 | SQL functions | `example_add_two` | [Scalar functions](Scalar-Functions#sql-functions) |
 | File formats, in Rust | `example_tsv` | [File formats](File-Formats) |
+| Table types, in Rust | `example_memory` | [Table types](Table-Types) |
 
 ## Pages
 
 1. [Getting started](Getting-Started): make a repository from the template, rename the plugin and choose the Beacon version.
 2. [Scalar functions](Scalar-Functions): write native and SQL functions.
 3. [Planner hooks](Planner-Hooks): let Beacon prune files for a filter on a plugin function.
-4. [File formats](File-Formats): let Beacon read a new type of file.
-5. [Testing](Testing): test the functions and the formats without a Beacon server, then in Beacon.
-6. [Packaging and releasing](Packaging-and-Releasing): pack the plugin and publish a GitHub release.
-7. [Installing](Installing): install, update and remove a plugin in Beacon.
-8. [Troubleshooting](Troubleshooting): find the cause of an error message.
+4. [File formats](File-Formats): let Beacon read and write a new type of file.
+5. [Table types](Table-Types): let a table read from and write to another system.
+6. [Testing](Testing): test the plugin without a Beacon server, then in Beacon.
+7. [Packaging and releasing](Packaging-and-Releasing): pack the plugin and publish a GitHub release.
+8. [Installing](Installing): install, update and remove a plugin in Beacon.
+9. [Troubleshooting](Troubleshooting): find the cause of an error message.
 
 ## The short path
 
@@ -33,7 +35,7 @@ A plugin adds these items to Beacon:
 
 ## Versions
 
-This wiki is for Beacon main at commit `56e7385`: SDK ABI 5 and DataFusion 54.
+This wiki is for Beacon main at commit `82839b2`: SDK ABI 6 and DataFusion 54.
 The SDK is not in a Beacon release yet. Its API can change.
 
 The Beacon repository has the reference documents:
