@@ -201,7 +201,7 @@ Beacon calls `write` one time for each output file. `write` gets a `WriteRequest
 | --- | --- |
 | `path` | The output path in the store. |
 | `schema` | The schema of the input stream. |
-| `local_path` | Always `None` in Beacon main. Write through the store. |
+| `local_path` | Always `None` in Beacon 2.1.0-rc2. Write through the store. |
 
 `write` returns the row count. The `example_tsv` writer does these steps:
 

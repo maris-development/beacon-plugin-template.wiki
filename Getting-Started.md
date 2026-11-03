@@ -3,7 +3,7 @@
 
 | Tool | Version | Use |
 | --- | --- | --- |
-| Rust | stable, 1.85 or later | Builds the native library. The crate uses edition 2024. |
+| Rust | stable, 1.95 or later | Builds the native library. The crate uses edition 2024. |
 | Python | 3.11 or later | Runs `scripts/package-plugin.py`. The script uses `tomllib`. |
 | Git | any | Gets the SDK from the Beacon repository. |
 
@@ -58,7 +58,7 @@ files = ["sql/functions.sql"]
 | `sql.files` | The SQL files, in load order. |
 
 A plugin needs `[native]`, `[sql]` or both.
-Beacon ignores the pre-release part of its own version. So Beacon `2.1.0-rc.1` matches `>=2.1`.
+Beacon ignores the pre-release part of its own version. So Beacon `2.1.0-rc.2` matches `>=2.1`.
 
 ## Rename the plugin
 
@@ -94,30 +94,23 @@ A SQL function can call a native function of the same plugin. Remove both, or ke
 
 ## Choose the Beacon version
 
-`native/Cargo.toml` gets the SDK from the Beacon Git repository:
+`native/Cargo.toml` gets the SDK from a release tag of the Beacon Git repository:
 
 ```toml
-beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", branch = "main" }
+beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", tag = "v2.1.0-rc2" }
 ```
 
-The Beacon commit fixes two values in the plugin:
+The tag fixes two values in the plugin:
 
 - The SDK ABI. Beacon refuses a plugin with a different SDK ABI.
 - The DataFusion version. Beacon refuses a plugin with a different DataFusion FFI major version.
 
 So build the plugin with the SDK of the Beacon version that runs the plugin.
 
-The template uses the branch `main`, because no Beacon release holds the SDK yet.
-`Cargo.lock` fixes the commit. To get a newer commit, run this command in `native/`:
+`Cargo.lock` fixes the commit of the tag. For a new Beacon release, change the tag. Then run this command in `native/`:
 
 ```bash
 cargo update -p beacon-plugin-sdk
-```
-
-When a Beacon release holds the SDK, use its tag:
-
-```toml
-beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", tag = "v2.1.0" }
 ```
 
 Then make `plugin.beacon` match the Beacon versions with the same SDK ABI and DataFusion version.
