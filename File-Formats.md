@@ -162,6 +162,7 @@ Beacon calls `infer_schema` for many files at the same time. Then it merges the 
 
 - Two types of one family widen, such as `Int64` and `Float64` to `Float64`.
 - Two types of different families, such as a number and a string, fail by default. `BEACON_TYPE_WIDENING_ON_CONFLICT` and `BEACON_TYPE_WIDENING_STRATEGY` change this rule.
+- Beacon merges the schemas in path order. So the column order and the types are the same on each machine.
 - An error names the file: `cannot read the schema of <path>`.
 
 ## Open a file
@@ -201,7 +202,7 @@ Beacon calls `write` one time for each output file. `write` gets a `WriteRequest
 | --- | --- |
 | `path` | The output path in the store. |
 | `schema` | The schema of the input stream. |
-| `local_path` | Always `None` in Beacon 2.1.0-rc2. Write through the store. |
+| `local_path` | Always `None` in Beacon 2.1.0-rc3. Write through the store. |
 
 `write` returns the row count. The `example_tsv` writer does these steps:
 
@@ -300,7 +301,7 @@ The Beacon fixture plugin has a full `Nd` example: `beacon-db/beacon-core/tests/
 
 | Part | Effect |
 | --- | --- |
-| `infer_stats` | Beacon does not prune files of a plugin format with statistics. |
+| `infer_stats` | Beacon does not prune files of a plugin format with statistics. With `use_statistics_pruning`, a table records only `NULL` ranges. |
 | `wants_local_file`, `writes_directory`, `content_type` | Beacon ignores them. A writer always gets `local_path = None`. |
 | JSON query output | The JSON query API cannot return a result in a plugin format. Use SQL `COPY`. |
 | The crawler | Dataset discovery does not find files of a plugin format. Use `read_<name>` or `CREATE EXTERNAL TABLE`. |

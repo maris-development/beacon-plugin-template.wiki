@@ -58,7 +58,7 @@ files = ["sql/functions.sql"]
 | `sql.files` | The SQL files, in load order. |
 
 A plugin needs `[native]`, `[sql]` or both.
-Beacon ignores the pre-release part of its own version. So Beacon `2.1.0-rc.2` matches `>=2.1`.
+Beacon ignores the pre-release part of its own version. So Beacon `2.1.0-rc.3` matches `>=2.1`.
 
 ## Rename the plugin
 
@@ -97,7 +97,7 @@ A SQL function can call a native function of the same plugin. Remove both, or ke
 `native/Cargo.toml` gets the SDK from a release tag of the Beacon Git repository:
 
 ```toml
-beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", tag = "v2.1.0-rc2" }
+beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", tag = "v2.1.0-rc3" }
 ```
 
 The tag fixes two values in the plugin:
