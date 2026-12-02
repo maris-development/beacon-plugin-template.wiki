@@ -58,7 +58,7 @@ files = ["sql/functions.sql"]
 | `sql.files` | The SQL files, in load order. |
 
 A plugin needs `[native]`, `[sql]` or both.
-Beacon ignores the pre-release part of its own version. So Beacon `2.1.0-rc.3` matches `>=2.1`.
+Beacon ignores the pre-release part of its own version. So Beacon `2.1.0-rc.4` matches `>=2.1`.
 
 ## Rename the plugin
 
@@ -97,7 +97,7 @@ A SQL function can call a native function of the same plugin. Remove both, or ke
 `native/Cargo.toml` gets the SDK from a release tag of the Beacon Git repository:
 
 ```toml
-beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", tag = "v2.1.0-rc3" }
+beacon-plugin-sdk = { git = "https://github.com/maris-development/beacon", tag = "v2.1.0-rc4" }
 ```
 
 The tag fixes two values in the plugin:
@@ -117,7 +117,7 @@ Then make `plugin.beacon` match the Beacon versions with the same SDK ABI and Da
 
 ## Rules for the crate
 
-- Use the crates that the SDK re-exports: `beacon_plugin_sdk::datafusion`, `datafusion_ffi`, `stabby` and `object_store::store`. Do not add them as dependencies. Then the versions match Beacon.
+- Use the crates that the SDK re-exports: `beacon_plugin_sdk::datafusion`, `datafusion_ffi`, `datafusion_proto`, `stabby` and `object_store::store`. Do not add them as dependencies. Then the versions match Beacon.
 - Keep `panic = "unwind"`. This is the default. The SDK refuses `panic = "abort"` at compile time.
 - Keep `crate-type = ["cdylib"]`.
 

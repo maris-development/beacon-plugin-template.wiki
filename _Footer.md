@@ -1,1 +1,1 @@
-For Beacon `v2.1.0-rc3` (SDK ABI 6, DataFusion 54). Template repository: [maris-development/beacon-plugin-template](https://github.com/maris-development/beacon-plugin-template).
+For Beacon `v2.1.0-rc4` (SDK ABI 7, DataFusion 55). Template repository: [maris-development/beacon-plugin-template](https://github.com/maris-development/beacon-plugin-template).

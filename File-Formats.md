@@ -21,6 +21,9 @@ COPY (SELECT * FROM stations) TO 'result.tsv' STORED AS example_tsv;
 
 `STORED AS` accepts only the format name. An extension is not a `STORED AS` name.
 
+A path without a scheme is in the datasets store. A path with a scheme, such as `s3://bucket/a.tsv`, reads that store.
+Only a super-user can give `read_<name>` a path with a scheme. A table on another bucket needs only the table grant.
+
 ## What Beacon does and what the plugin does
 
 The plugin works on one file in each call. Beacon does the work for many files.
@@ -202,7 +205,7 @@ Beacon calls `write` one time for each output file. `write` gets a `WriteRequest
 | --- | --- |
 | `path` | The output path in the store. |
 | `schema` | The schema of the input stream. |
-| `local_path` | Always `None` in Beacon 2.1.0-rc3. Write through the store. |
+| `local_path` | Always `None` in Beacon 2.1.0-rc4. Write through the store. |
 
 `write` returns the row count. The `example_tsv` writer does these steps:
 

@@ -35,11 +35,11 @@ A plugin adds these items to Beacon:
 
 ## Versions
 
-This wiki is for Beacon `v2.1.0-rc3`: SDK ABI 6 and DataFusion 54.
+This wiki is for Beacon `v2.1.0-rc4`: SDK ABI 7 and DataFusion 55.
 This tag is a release candidate. Beacon marks plugins as beta.
 The plugin format, the SQL statements and the SDK can change in a new Beacon release.
 
 The Beacon repository has the reference documents:
 
-- [SDK README](https://github.com/maris-development/beacon/blob/v2.1.0-rc3/beacon-db/beacon-plugin-sdk/README.md)
-- [Registry README](https://github.com/maris-development/beacon/blob/v2.1.0-rc3/beacon-db/beacon-plugin-registry/README.md)
+- [SDK README](https://github.com/maris-development/beacon/blob/v2.1.0-rc4/beacon-db/beacon-plugin/beacon-plugin-sdk/README.md)
+- [Registry README](https://github.com/maris-development/beacon/blob/v2.1.0-rc4/beacon-db/beacon-plugin/beacon-plugin-registry/README.md)

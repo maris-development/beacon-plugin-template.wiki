@@ -118,7 +118,7 @@ So test the archive in a Beacon server before a release.
 3. Install the archive:
 
    ```sql
-   INSTALL example FROM 'file:///plugins/example-0.1.0-df54-x86_64-unknown-linux-gnu.tar.gz'
+   INSTALL example FROM 'file:///plugins/example-0.1.0-df55-x86_64-unknown-linux-gnu.tar.gz'
    ```
 
 4. Check the plugin:

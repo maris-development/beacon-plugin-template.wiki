@@ -5,7 +5,7 @@ Find the error text in the tables below. Beacon shows install errors in the `INS
 
 | Error text | Cause | Fix |
 | --- | --- | --- |
-| `plugin SDK ABI 5, Beacon needs 6` | The plugin uses an SDK of another Beacon version. | Set the SDK to the Beacon version of the server. Run `cargo update -p beacon-plugin-sdk`. Build again. |
+| `plugin SDK ABI 6, Beacon needs 7` | The plugin uses an SDK of another Beacon version. | Set the SDK to the Beacon version of the server. Run `cargo update -p beacon-plugin-sdk`. Build again. |
 | `plugin built for DataFusion FFI <a>, Beacon has <b>` | The plugin uses another DataFusion major version. | The same fix. |
 | `no archive for df<major>-<target> or any` | The release has no archive for the DataFusion version or the target of the server. | Build the archive for that target. Check the SDK version. |
 | `SHA256SUMS not found at <url>` | The release or the folder has no `SHA256SUMS`. | Use the release workflow. Or run the pack script, which writes `SHA256SUMS`. |
@@ -62,4 +62,5 @@ Find the error text in the tables below. Beacon shows install errors in the `INS
 | `cargo build` fails with `beacon plugins need panic = "unwind"`. | The profile sets `panic = "abort"`. | Remove the setting. |
 | The release workflow stops at "Read the manifest". | The tag is not `v<plugin.version>`. | Push a tag that matches the manifest. |
 | A new tag in `BEACON_PLUGINS` does not update the plugin. | Beacon installs only a plugin that is not installed. | Run `UNINSTALL`, then `INSTALL` with the new tag. |
+| `Host::of` fails in a test. | The session is not from Beacon. | In a test, implement `HostApi` and build the host with `Host::new`. |
 | The memory of the server grows after updates. | Each install of a native plugin loads one more library. | Restart the server. |

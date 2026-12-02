@@ -23,7 +23,7 @@ SELECT * FROM notes;
 | Use | When |
 | --- | --- |
 | [File format](File-Formats) | The data is in files in a Beacon store, such as local disk or S3. Beacon lists and reads the files. |
-| Table type | The data is in another system. The plugin opens its own connections. |
+| Table type | The data is in another system, or in a layout that a file format cannot read. The table code reads and writes the data itself. |
 
 ## Write a table type
 
@@ -69,7 +69,7 @@ beacon_plugin_sdk::export_plugin!(scalar = functions, formats = tsv::formats, ta
 | Field | Contents |
 | --- | --- |
 | `cmd.name` | The table name. |
-| `cmd.location` | The text of `LOCATION`, such as a URL. |
+| `cmd.locations` | The text of `LOCATION`. It has exactly one entry. Beacon refuses a plugin table with more than one `LOCATION`. |
 | `cmd.options` | The `OPTIONS`. Read them with `table_option(cmd, key)`. |
 | `cmd.schema` | The column list. It is empty when the statement has no column list. |
 | `cmd.table_partition_cols` | The columns of `PARTITIONED BY`. |
@@ -92,6 +92,37 @@ So `OPTIONS ('partitions' '2')` arrives as `format.partitions`. `table_option(cm
 
 Beacon stores `LOCATION` and `OPTIONS` as plain text in the table definition.
 Do not put a secret in them that the storage must not see.
+
+## Read the Beacon object stores
+
+`Host` gives the table code the object stores of Beacon. Get it from the session with `Host::of(state)`:
+
+```rust
+use beacon_plugin_sdk::host::Host;
+use beacon_plugin_sdk::object_store::store::ObjectStoreExt;
+use beacon_plugin_sdk::object_store::store::path::Path;
+
+let host = Host::of(state)?;
+let open = host.open(&cmd.locations[0])?;
+let bytes = open.store.get(&Path::from(open.path)).await?.bytes().await?;
+```
+
+| Method | Gives |
+| --- | --- |
+| `host.open(location)` | The store and the path. It fails for a path of the local machine. |
+| `host.listing_url(location)` | A DataFusion `ListingTableUrl`. Use it for a `ListingTable`, or for a location with a glob. |
+| `host.resolve(location)` | The store URL and the path. It opens nothing. |
+| `host.datasets_base_url()` | The location of the datasets store, such as `s3://bucket/`. |
+
+- `Host::of` works with the session of `create`, `scan` and `insert_into`. It fails for a session that is not from Beacon.
+- Beacon resolves the `LOCATION` text. Give the text to `Host`. Do not parse it yourself.
+- A relative `LOCATION` is a path in the datasets store. `datasets://` is the URL of the datasets store.
+- `runtime_env().object_store(url)` also gives the Beacon stores, so a DataFusion `ListingTable` finds them.
+- `Host` accepts each scheme and each absolute local path. Refuse the locations that your users must not read.
+- A store that the plugin registers changes only the plugin. It cannot replace a store of Beacon.
+- In a test, implement `HostApi` and build the host with `Host::new`.
+
+`example_memory` keeps its rows in memory, so it does not use `Host`.
 
 ## Names
 
@@ -118,7 +149,7 @@ This is different from a [file format](File-Formats), which has no runtime in it
 
 ## Rules for table code
 
-- The table gets no Beacon object store. Open your own connections.
+- Use `Host` for data in a Beacon store. Open your own connections for other systems.
 - Filters arrive as DataFusion expressions. Beacon sends only the filters that use DataFusion functions. It applies the other filters itself.
 - Return errors. The SDK changes a panic in a call, a future or a stream to a query error.
 
